@@ -1,0 +1,58 @@
+https://lnkd.in/gZ2tuD6Z : Simulation Link 
+
+CODE : 
+
+#include <Wire.h>
+#include <Adafruit_SSD1306.h>
+
+// OLED Display Settings
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+// Potentiometer (Simulating MEMS Pressure Sensor)
+#define POTENTIOMETER_PIN 34  // ESP32 ADC pin
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();
+
+  // Initialize OLED Display
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("SSD1306 allocation failed");
+    while (true);
+  }
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(WHITE);
+
+  Serial.println("Setup complete.");
+}
+
+void loop() {
+  // Read Potentiometer (Simulating Pressure Sensor)
+  int potValue = analogRead(POTENTIOMETER_PIN);
+  float voltage = (potValue / 4095.0) * 3.3;  // Convert to voltage
+
+  // Simulated BP Calculation (Replace with ML model output later)
+  int SBP = map(potValue, 0, 4095, 90, 140);  // Simulated systolic BP
+  int DBP = map(potValue, 0, 4095, 60, 90);   // Simulated diastolic BP
+
+  // Display Values on OLED
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println("Arterial Tonometry");
+  display.println("==================");
+  display.print("Pressure (V): "); display.println(voltage, 2);
+  display.println("------------------");
+  display.print("SBP: "); display.print(SBP);
+  display.print("  DBP: "); display.println(DBP);
+  display.display();
+
+  // Print to Serial Monitor
+  Serial.print("Pressure (V): "); Serial.print(voltage);
+  Serial.print(" | SBP: "); Serial.print(SBP);
+  Serial.print(" | DBP: "); Serial.println(DBP);
+
+  delay(1000); // Update every second
+}
